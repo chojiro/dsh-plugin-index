@@ -17,6 +17,14 @@ Adding a catalog source only lets DSH read this metadata. Installing a listed pl
 
 Release entries point only to reviewed commits. Do not move tags. Keep old versions for rollback and validate the JSON before publishing.
 
+The Signet memory entry is refreshed hourly by `.github/workflows/sync-signet-memory.yml`. The workflow reads `@agent-interop/signet-memory` from the adapter's `main` branch, runs its tests, and pins the entry to that branch's commit. Maintainers can run it immediately from the Actions tab with **Run workflow**.
+
+To refresh locally from a sibling checkout:
+
+```powershell
+node scripts/sync-signet-memory.mjs --repo ..\dsh-signet-memory
+```
+
 ## License
 
 [MIT](LICENSE)

@@ -4,9 +4,10 @@ Static catalogs of optional plugins for [DeepSeek Harness](https://github.com/de
 
 ## Catalogs
 
+- **Generic plugins:** `https://chojiro.github.io/dsh-plugin-index/index.json` lists adapters that use supported upstream DSH APIs.
 - **Fork plugins:** `https://chojiro.github.io/dsh-plugin-index/fork/index.json` lists plugins that require the [chojiro DSH fork baseline](https://github.com/chojiro/deepseek-harness/tree/main), including APIs not present in upstream DSH at the same version.
 
-A generic catalog will list adapters that use supported upstream DSH APIs. The catalogs use [DSH plugin index format 1](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md#index-format), pinned to an exact Git commit and package directory.
+The catalogs use [DSH plugin index format 1](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md#index-format), pinned to an exact Git commit and package directory.
 
 ## What happens on install
 

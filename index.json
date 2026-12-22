@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH optional plugins"
+  },
+  "description": {
+    "en": "Optional plugins for DSH that use supported public extension points. Listing a plugin does not install or endorse it."
+  },
+  "plugins": [
+    {
+      "name": "@agent-interop/signet-memory",
+      "title": {
+        "en": "Shared memory (Signet)"
+      },
+      "description": {
+        "en": "Optionally recalls memories from a Signet daemon you install and configure separately. Inert until configured."
+      },
+      "icon": "icons/signet-memory.svg",
+      "author": "AgentInterop contributors",
+      "homepage": "https://github.com/chojiro/dsh-signet-memory/tree/main/packages/signet-memory#readme",
+      "repository": {
+        "url": "https://github.com/chojiro/dsh-signet-memory",
+        "directory": "packages/signet-memory"
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797977872,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/chojiro/dsh-signet-memory",
+            "commit": "4a9312538537f7925318e34a04154ccd067b93dc",
+            "path": "packages/signet-memory"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        }
+      ]
+    }
+  ]
+}

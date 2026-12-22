@@ -13,7 +13,7 @@
         "en": "Shared memory (Signet)"
       },
       "description": {
-        "en": "Optionally recalls memories from a Signet daemon you install and configure separately. Inert until configured."
+        "en": "Optionally recalls workspace-scoped and global memories from a Signet daemon you install and configure separately. Inert until configured."
       },
       "icon": "icons/signet-memory.svg",
       "author": "AgentInterop contributors",
@@ -23,6 +23,19 @@
         "directory": "packages/signet-memory"
       },
       "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1797979002,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/chojiro/dsh-signet-memory",
+            "commit": "32aa3b95e65465de7996c4940ffff888391a7c4f",
+            "path": "packages/signet-memory"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        },
         {
           "version": "0.1.0",
           "publishTimestamp": 1797977872,

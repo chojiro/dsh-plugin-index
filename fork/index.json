@@ -17,9 +17,9 @@
       },
       "icon": "icons/workspace-history.svg",
       "author": "AgentInterop contributors",
-      "homepage": "https://github.com/chojiro/dsh-interop/tree/main/packages/workspace-history#readme",
+      "homepage": "https://github.com/chojiro/interop/tree/main/packages/workspace-history#readme",
       "repository": {
-        "url": "https://github.com/chojiro/dsh-interop",
+        "url": "https://github.com/chojiro/interop",
         "directory": "packages/workspace-history"
       },
       "versions": [
@@ -28,7 +28,7 @@
           "publishTimestamp": 1797977615,
           "source": {
             "type": "git",
-            "url": "https://github.com/chojiro/dsh-interop",
+            "url": "https://github.com/chojiro/interop",
             "commit": "910f6936f6f3089885db8f9949fa0db696962108",
             "path": "packages/workspace-history"
           },

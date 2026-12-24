@@ -13,7 +13,7 @@
         "en": "Agent workspace history"
       },
       "description": {
-        "en": "Shows read-only Codex conversations under matching workspace nodes. Requires the DSH fork external-session API."
+        "en": "Shows read-only Codex conversations under matching workspace nodes. Guided setup checks a source, offers to add a matching DSH workspace, and verifies a transcript preview before reporting ready. Requires the DSH fork external-session API."
       },
       "icon": "icons/workspace-history.svg",
       "author": "AgentInterop contributors",
@@ -23,6 +23,19 @@
         "directory": "packages/workspace-history"
       },
       "versions": [
+        {
+          "version": "0.3.0",
+          "publishTimestamp": 1798106400,
+          "source": {
+            "type": "archive",
+            "url": "https://github.com/chojiro/interop/releases/download/v0.3.0-dsh.1/agent-interop-workspace-history-0.3.0.tgz",
+            "sizeBytes": 52849,
+            "sha256": "1d3b498cdb917187bcd4476900513748d707654e93cd7398c2638d814ec89584"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        },
         {
           "version": "0.2.0",
           "publishTimestamp": 1798041600,

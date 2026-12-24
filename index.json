@@ -13,7 +13,7 @@
         "en": "Shared memory (Signet)"
       },
       "description": {
-        "en": "Optionally recalls workspace-scoped and global memories from a Signet daemon you install and configure separately. Inert until configured."
+        "en": "Local-first memory for DSH A11y, with guided setup that downloads and supervises the DSH A11y Signet service. Older versions connect to a Signet daemon you operate separately."
       },
       "icon": "icons/signet-memory.svg",
       "author": "AgentInterop contributors",
@@ -23,6 +23,19 @@
         "directory": "packages/signet-memory"
       },
       "versions": [
+        {
+          "version": "0.3.0",
+          "publishTimestamp": 1798106400,
+          "source": {
+            "type": "archive",
+            "url": "https://github.com/chojiro/dsh-signet-memory/releases/download/v0.3.0-dsh.1/agent-interop-signet-memory-0.3.0.tgz",
+            "sizeBytes": 91725,
+            "sha256": "b9cffccd245fd794cc9e1500e699900dded3feaeb14c95d33690709a56b7fc9a"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        },
         {
           "version": "0.2.0",
           "publishTimestamp": 1797982153,

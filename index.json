@@ -24,6 +24,19 @@
       },
       "versions": [
         {
+          "version": "0.3.1",
+          "publishTimestamp": 1798106400,
+          "source": {
+            "type": "archive",
+            "url": "https://github.com/chojiro/dsh-signet-memory/releases/download/v0.3.1-dsh.1/agent-interop-signet-memory-0.3.1.tgz",
+            "sizeBytes": 91899,
+            "sha256": "b55f621f1478c1733efc1f2329097ae95c71e3979310e20e90f3b634679b77bb"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        },
+        {
           "version": "0.3.0",
           "publishTimestamp": 1798106400,
           "source": {

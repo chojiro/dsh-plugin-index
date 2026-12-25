@@ -15,14 +15,15 @@ Adding a catalog source only lets DSH read this metadata. Installing a listed pl
 
 ## Maintainers
 
-Release entries point only to reviewed commits. Do not move tags. Keep old versions for rollback and validate the JSON before publishing.
+Release entries point only to reviewed commits. Do not move tags. Keep old versions for rollback and validate the JSON before publishing. A published catalog version keeps its original commit; changing code requires a new plugin version.
 
-The Signet memory entry is refreshed hourly by `.github/workflows/sync-signet-memory.yml`. The workflow reads `@agent-interop/signet-memory` from the adapter's `main` branch, runs its tests, and pins the entry to that branch's commit. Maintainers can run it immediately from the Actions tab with **Run workflow**.
+The catalog workflow in `.github/workflows/sync-catalogs.yml` checks both `@agent-interop/signet-memory` and `@agent-interop/workspace-history` hourly. It reads each plugin's `main` branch, runs its tests, and proposes a new immutable entry when the plugin's package version changes. Tests run with read-only repository access; a separate job publishes only the resulting catalog files. Maintainers can run it immediately from the Actions tab with **Run workflow**.
 
 To refresh locally from a sibling checkout:
 
 ```powershell
-node scripts/sync-signet-memory.mjs --repo ..\dsh-signet-memory
+node scripts/sync-catalog.mjs --repo ..\dsh-signet-memory --package packages/signet-memory --index index.json
+node scripts/sync-catalog.mjs --repo ..\interop --package packages/workspace-history --index fork/index.json
 ```
 
 ## License

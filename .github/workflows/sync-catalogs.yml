@@ -1,0 +1,89 @@
+name: Sync plugin catalogs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-plugin-catalogs
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: signet-memory
+            repository: chojiro/dsh-signet-memory
+            checkout: dsh-signet-memory
+            package: packages/signet-memory
+            index: index.json
+            test: node --test tests/*.test.mjs
+          - key: workspace-history
+            repository: chojiro/interop
+            checkout: interop
+            package: packages/workspace-history
+            index: fork/index.json
+            test: node --test index.test.mjs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repository }}
+          ref: main
+          path: _sources/${{ matrix.checkout }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install adapter dependencies
+        if: matrix.key == 'signet-memory'
+        working-directory: _sources/${{ matrix.checkout }}/${{ matrix.package }}
+        run: npm install --no-package-lock
+      - name: Test plugin
+        working-directory: _sources/${{ matrix.checkout }}/${{ matrix.package }}
+        run: ${{ matrix.test }}
+      - name: Propose catalog entry
+        run: node scripts/sync-catalog.mjs --repo _sources/${{ matrix.checkout }} --package ${{ matrix.package }} --index ${{ matrix.index }}
+      - name: Stage catalog entry
+        run: |
+          out=".catalog-out/${{ matrix.index }}"
+          mkdir -p "$(dirname "$out")"
+          cp "${{ matrix.index }}" "$out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog-${{ matrix.key }}
+          path: .catalog-out/
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: catalog-*
+          merge-multiple: true
+          path: .
+      - name: Commit changed catalog entries
+        run: |
+          if git diff --quiet -- index.json fork/index.json; then
+            echo "Catalogs already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json fork/index.json
+          git commit -m "chore: publish verified plugin versions"
+          git push

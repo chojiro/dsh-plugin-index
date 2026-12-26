@@ -1,0 +1,12 @@
+{
+  "name": "dsh-plugin-index",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test scripts/sync-catalog.test.mjs",
+    "smoke:settings": "node scripts/smoke-plugin-settings.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.61.1"
+  }
+}

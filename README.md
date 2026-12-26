@@ -21,6 +21,8 @@ Do not move tags. Keep old versions for rollback and validate the JSON before pu
 
 The catalog workflow in `.github/workflows/sync-catalogs.yml` checks both `@agent-interop/signet-memory` and `@agent-interop/workspace-history` hourly. It reads each plugin's `main` branch, runs its tests, and proposes a new immutable Git entry when the plugin's package version changes. Tests run with read-only repository access; a separate job publishes only the resulting catalog files. Maintainers can run it immediately from the Actions tab with **Run workflow**.
 
+`.github/workflows/plugin-settings-smoke.yml` runs both current plugin checkouts in a real DSH A11y 1.0.2 Windows install with a disposable DSH home. It opens their plugin settings pages in Chrome and fails unless the Signet memory options and workspace-history setup page render. It runs daily and can be started with **Actions → Plugin settings smoke → Run workflow**. Screenshots are uploaded as the workflow artifact.
+
 To refresh locally from a sibling checkout:
 
 ```powershell

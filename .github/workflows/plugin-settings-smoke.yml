@@ -1,0 +1,135 @@
+name: Plugin settings smoke
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+  push:
+    branches: [main]
+    paths:
+      - index.json
+      - fork/index.json
+      - package.json
+      - package-lock.json
+      - scripts/smoke-plugin-settings.mjs
+      - .github/workflows/plugin-settings-smoke.yml
+
+permissions:
+  contents: read
+
+jobs:
+  settings:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: chojiro/dsh-signet-memory
+          ref: main
+          path: smoke-sources/dsh-signet-memory
+      - uses: actions/checkout@v4
+        with:
+          repository: chojiro/interop
+          ref: main
+          path: smoke-sources/interop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11.28.5'
+      - name: Install smoke-test browser driver
+        run: npm ci --no-audit --no-fund
+      - name: Install dependencies for the Signet package tarball
+        working-directory: smoke-sources/dsh-signet-memory/packages/signet-memory
+        run: npm install --no-package-lock
+      - name: Install DSH A11y 1.0.2
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Join-Path $env:RUNNER_TEMP 'dsh-a11y-1.0.2-win-x64-unsigned.exe'
+          Invoke-WebRequest -Uri 'https://github.com/chojiro/deepseek-harness/releases/download/dsh-v1.0.2/dsh-a11y-1.0.2-win-x64-unsigned.exe' -OutFile $installer
+          Unblock-File $installer
+          Start-Process -FilePath $installer -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\DSH A11y\DSH A11y.exe'
+          if (-not (Test-Path -LiteralPath $exe)) { throw "DSH A11y was not installed at $exe" }
+          "DSH_SMOKE_EXE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $bin = Join-Path (Split-Path $exe) 'resources\app.asar\dsh\node_modules\@deepseek-ai\dsh\lib\bin.js'
+          "DSH_SMOKE_BIN=$bin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Run plugin settings smoke
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'smoke-artifacts'
+          $home = Join-Path $root 'dsh-home'
+          $packs = Join-Path $root 'packs'
+          New-Item -ItemType Directory -Force $home, $packs | Out-Null
+          $env:DSH_HOME = $home
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          $env:AGENT_INTEROP_CONFIG = Join-Path $home 'interop\config.json'
+          $env:CODEX_HOME = Join-Path $root 'codex-home'
+          New-Item -ItemType Directory -Force $env:CODEX_HOME | Out-Null
+          $exe = $env:DSH_SMOKE_EXE
+          $bin = $env:DSH_SMOKE_BIN
+
+          & $exe $bin web --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'DSH CLI did not start' }
+          Push-Location (Join-Path $env:GITHUB_WORKSPACE 'smoke-sources\dsh-signet-memory\packages\signet-memory')
+          npm pack --pack-destination $packs | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Could not pack the Signet plugin' }
+          Pop-Location
+          Push-Location (Join-Path $env:GITHUB_WORKSPACE 'smoke-sources\interop\packages\workspace-history')
+          npm pack --pack-destination $packs | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Could not pack the workspace-history plugin' }
+          Pop-Location
+          $signet = Get-ChildItem $packs -Filter 'agent-interop-signet-memory-*.tgz' | Select-Object -First 1
+          $history = Get-ChildItem $packs -Filter 'agent-interop-workspace-history-*.tgz' | Select-Object -First 1
+          if (-not $signet -or -not $history) { throw 'Could not find the packed smoke plugins' }
+          & $exe $bin plugin --profile web add $signet.FullName | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install the Signet plugin' }
+          & $exe $bin plugin --profile web add $history.FullName | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install the workspace-history plugin' }
+
+          $stdout = Join-Path $home 'host.stdout.log'
+          $stderr = Join-Path $home 'host.stderr.log'
+          $hostProcess = Start-Process -FilePath $exe -ArgumentList @(('"' + $bin + '"'), 'web', '--no-open', '--port', '43190') -RedirectStandardOutput $stdout -RedirectStandardError $stderr -WindowStyle Hidden -PassThru
+          try {
+            $url = $null
+            for ($attempt = 0; $attempt -lt 120; $attempt += 1) {
+              Start-Sleep -Milliseconds 500
+              if (Test-Path -LiteralPath $stdout) {
+                $text = Get-Content -LiteralPath $stdout -Raw -ErrorAction SilentlyContinue
+                if ($text -match 'http://127\.0\.0\.1:43190/\?token=[A-Za-z0-9_-]+') { $url = $Matches[0]; break }
+              }
+              if ($hostProcess.HasExited) { break }
+            }
+            if (-not $url) {
+              Write-Host '--- DSH stdout ---'
+              Get-Content -LiteralPath $stdout -ErrorAction SilentlyContinue
+              Write-Host '--- DSH stderr ---'
+              Get-Content -LiteralPath $stderr -ErrorAction SilentlyContinue
+              throw 'DSH web did not report its launch URL'
+            }
+            $env:DSH_SMOKE_URL = $url
+            $env:DSH_SMOKE_BROWSER_PROFILE = Join-Path $root 'browser'
+            $env:DSH_SMOKE_ARTIFACTS = $root
+            $chrome = @(
+              (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
+              (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
+              (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')
+            ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+            if (-not $chrome) { throw 'Chrome was not found on the runner' }
+            $env:DSH_SMOKE_CHROME_PATH = $chrome
+            & node scripts/smoke-plugin-settings.mjs
+            if ($LASTEXITCODE -ne 0) { throw "Plugin settings smoke failed with exit code $LASTEXITCODE" }
+          } finally {
+            if (-not $hostProcess.HasExited) { Stop-Process -Id $hostProcess.Id -Force -ErrorAction SilentlyContinue }
+          }
+      - name: Upload smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-settings-smoke
+          path: smoke-artifacts/*.png
+          if-no-files-found: ignore

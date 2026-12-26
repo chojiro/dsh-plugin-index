@@ -62,12 +62,12 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $root = Join-Path $env:GITHUB_WORKSPACE 'smoke-artifacts'
-          $home = Join-Path $root 'dsh-home'
+          $dshHome = Join-Path $root 'dsh-home'
           $packs = Join-Path $root 'packs'
-          New-Item -ItemType Directory -Force $home, $packs | Out-Null
-          $env:DSH_HOME = $home
+          New-Item -ItemType Directory -Force $dshHome, $packs | Out-Null
+          $env:DSH_HOME = $dshHome
           $env:ELECTRON_RUN_AS_NODE = '1'
-          $env:AGENT_INTEROP_CONFIG = Join-Path $home 'interop\config.json'
+          $env:AGENT_INTEROP_CONFIG = Join-Path $dshHome 'interop\config.json'
           $env:CODEX_HOME = Join-Path $root 'codex-home'
           New-Item -ItemType Directory -Force $env:CODEX_HOME | Out-Null
           $exe = $env:DSH_SMOKE_EXE
@@ -91,8 +91,8 @@ jobs:
           & $exe $bin plugin --profile web add $history.FullName | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Could not install the workspace-history plugin' }
 
-          $stdout = Join-Path $home 'host.stdout.log'
-          $stderr = Join-Path $home 'host.stderr.log'
+          $stdout = Join-Path $dshHome 'host.stdout.log'
+          $stderr = Join-Path $dshHome 'host.stderr.log'
           $hostProcess = Start-Process -FilePath $exe -ArgumentList @(('"' + $bin + '"'), 'web', '--no-open', '--port', '43190') -RedirectStandardOutput $stdout -RedirectStandardError $stderr -WindowStyle Hidden -PassThru
           try {
             $url = $null

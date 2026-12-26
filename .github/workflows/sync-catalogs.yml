@@ -57,13 +57,13 @@ jobs:
         run: node scripts/sync-catalog.mjs --repo _sources/${{ matrix.checkout }} --package ${{ matrix.package }} --index ${{ matrix.index }}
       - name: Stage catalog entry
         run: |
-          out=".catalog-out/${{ matrix.index }}"
+          out="catalog-out/${{ matrix.index }}"
           mkdir -p "$(dirname "$out")"
           cp "${{ matrix.index }}" "$out"
       - uses: actions/upload-artifact@v4
         with:
           name: catalog-${{ matrix.key }}
-          path: .catalog-out/
+          path: catalog-out/
           if-no-files-found: error
 
   publish:

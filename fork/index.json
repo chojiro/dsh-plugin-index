@@ -1,7 +1,7 @@
 {
   "format": 1,
   "title": {
-    "en": "DSH fork plugins"
+    "en": "DSH A11y plugins"
   },
   "description": {
     "en": "Optional plugins that require the chojiro DSH fork baseline rather than upstream DSH at the same version."
@@ -23,6 +23,19 @@
         "directory": "packages/workspace-history"
       },
       "versions": [
+        {
+          "version": "0.3.1",
+          "publishTimestamp": 1798272828,
+          "source": {
+            "type": "archive",
+            "url": "https://github.com/chojiro/interop/releases/download/v0.3.1-dsh.1/agent-interop-workspace-history-0.3.1.tgz",
+            "sizeBytes": 53573,
+            "sha256": "f649e77fe84f6fcf2b1c64dedb4431ae90127f74d87ba389f348a61e8cdcc032"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4 || ^1.0.0"
+          }
+        },
         {
           "version": "0.3.0",
           "publishTimestamp": 1798106400,

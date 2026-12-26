@@ -62,6 +62,22 @@ test('keeps an existing version pinned to its original commit', () => {
   assert.equal(readFileSync(f.indexPath, 'utf8'), before)
 })
 
+test('rejects a non-Git catalog version so DSH can still offer updates', () => {
+  const f = fixture()
+  const index = JSON.parse(readFileSync(f.indexPath, 'utf8'))
+  index.plugins[0].versions.push({
+    version: '0.9.0', publishTimestamp: 1,
+    source: { type: 'archive', url: 'https://example.invalid/demo.tgz', sizeBytes: 1, sha256: '0'.repeat(64) },
+  })
+  writeFileSync(f.indexPath, JSON.stringify(index, null, 2) + '\n')
+  f.setVersion('1.0.1')
+  f.commit('1.0.1')
+  assert.throws(
+    () => syncCatalog({ repo: f.repo, pkg: 'packages/demo', index: f.indexPath }),
+    /non-Git catalog versions/,
+  )
+})
+
 test('compares release and prerelease versions', () => {
   assert.ok(compareVersions('1.1.0', '1.0.9') > 0)
   assert.ok(compareVersions('1.0.1', '1.0.1-rc.1') > 0)

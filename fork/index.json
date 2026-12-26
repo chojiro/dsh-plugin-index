@@ -27,10 +27,10 @@
           "version": "0.3.2",
           "publishTimestamp": 1798309744,
           "source": {
-            "type": "archive",
-            "url": "https://github.com/chojiro/interop/releases/download/v0.3.2-dsh.1/agent-interop-workspace-history-0.3.2.tgz",
-            "sizeBytes": 51131,
-            "sha256": "dc27cdbdbde100024687a4dc212f72f81d9945c1aaaf4253a42cd4817500c42b"
+            "type": "git",
+            "url": "https://github.com/chojiro/interop",
+            "commit": "9259eb3896205a16c972c196aee686db796d0017",
+            "path": "packages/workspace-history"
           },
           "engines": {
             "dsh": "^0.3.0-rc.4 || ^1.0.0"
@@ -40,10 +40,10 @@
           "version": "0.3.1",
           "publishTimestamp": 1798272828,
           "source": {
-            "type": "archive",
-            "url": "https://github.com/chojiro/interop/releases/download/v0.3.1-dsh.1/agent-interop-workspace-history-0.3.1.tgz",
-            "sizeBytes": 53573,
-            "sha256": "f649e77fe84f6fcf2b1c64dedb4431ae90127f74d87ba389f348a61e8cdcc032"
+            "type": "git",
+            "url": "https://github.com/chojiro/interop",
+            "commit": "7e2424b439918b64c340020f8129179898f71acc",
+            "path": "packages/workspace-history"
           },
           "engines": {
             "dsh": "^0.3.0-rc.4 || ^1.0.0"
@@ -53,10 +53,10 @@
           "version": "0.3.0",
           "publishTimestamp": 1798106400,
           "source": {
-            "type": "archive",
-            "url": "https://github.com/chojiro/interop/releases/download/v0.3.0-dsh.1/agent-interop-workspace-history-0.3.0.tgz",
-            "sizeBytes": 52849,
-            "sha256": "1d3b498cdb917187bcd4476900513748d707654e93cd7398c2638d814ec89584"
+            "type": "git",
+            "url": "https://github.com/chojiro/interop",
+            "commit": "a4c8eed40f881490184a8bb17b261c311374080c",
+            "path": "packages/workspace-history"
           },
           "engines": {
             "dsh": "^0.3.0-rc.4"

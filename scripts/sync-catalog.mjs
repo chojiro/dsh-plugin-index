@@ -64,6 +64,10 @@ export function syncCatalog({ repo, pkg, index: indexPath }) {
   if (plugin.repository?.directory !== pkg) {
     throw new Error(`Unexpected index repository directory for ${manifest.name}`)
   }
+  const unpinned = plugin.versions.filter(entry => entry.source?.type !== 'git')
+  if (unpinned.length > 0) {
+    throw new Error(`${manifest.name} lists non-Git catalog versions (${unpinned.map(entry => entry.version).join(', ')}); pin every published version to its Git commit so DSH can offer Discover updates`)
+  }
 
   const current = plugin.versions.find(entry => entry.version === manifest.version)
   if (current !== undefined) {

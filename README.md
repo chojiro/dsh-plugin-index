@@ -15,9 +15,11 @@ Adding a catalog source only lets DSH read this metadata. Installing a listed pl
 
 ## Maintainers
 
-Release entries point only to reviewed commits. Do not move tags. Keep old versions for rollback and validate the JSON before publishing. A published catalog version keeps its original commit; changing code requires a new plugin version.
+Release entries must use a pinned Git source: `source.type: "git"` with the repository URL, full commit, and package path. DSH only offers Discover **Update** for bundles installed from a Git commit. Bundles installed from an archive or tarball must be uninstalled and installed again. Do not add archive entries. Earlier archive entries were converted to the Git commit of their release tag without changing their version or contents.
 
-The catalog workflow in `.github/workflows/sync-catalogs.yml` checks both `@agent-interop/signet-memory` and `@agent-interop/workspace-history` hourly. It reads each plugin's `main` branch, runs its tests, and proposes a new immutable entry when the plugin's package version changes. Tests run with read-only repository access; a separate job publishes only the resulting catalog files. Maintainers can run it immediately from the Actions tab with **Run workflow**.
+Do not move tags. Keep old versions for rollback and validate the JSON before publishing. A published catalog version keeps its original commit; changing code requires a new plugin version. `scripts/sync-catalog.mjs` refuses a catalog containing any non-Git source so the scheduled workflow cannot publish another un-updatable entry.
+
+The catalog workflow in `.github/workflows/sync-catalogs.yml` checks both `@agent-interop/signet-memory` and `@agent-interop/workspace-history` hourly. It reads each plugin's `main` branch, runs its tests, and proposes a new immutable Git entry when the plugin's package version changes. Tests run with read-only repository access; a separate job publishes only the resulting catalog files. Maintainers can run it immediately from the Actions tab with **Run workflow**.
 
 To refresh locally from a sibling checkout:
 

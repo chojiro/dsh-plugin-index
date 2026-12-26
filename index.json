@@ -27,10 +27,10 @@
           "version": "0.4.0",
           "publishTimestamp": 1798309743,
           "source": {
-            "type": "archive",
-            "url": "https://github.com/chojiro/dsh-signet-memory/releases/download/v0.4.0-dsh.1/agent-interop-signet-memory-0.4.0.tgz",
-            "sizeBytes": 85912,
-            "sha256": "bf6eba60341cbfdf3b009dc63715235759750897c49a4257e700f892d3e8fe36"
+            "type": "git",
+            "url": "https://github.com/chojiro/dsh-signet-memory",
+            "commit": "ced8f11c30c36c6b2e555807d9fa69ec9e16b164",
+            "path": "packages/signet-memory"
           },
           "engines": {
             "dsh": "^0.3.0-rc.4 || ^1.0.0"
@@ -40,10 +40,10 @@
           "version": "0.3.2",
           "publishTimestamp": 1798272826,
           "source": {
-            "type": "archive",
-            "url": "https://github.com/chojiro/dsh-signet-memory/releases/download/v0.3.2-dsh.1/agent-interop-signet-memory-0.3.2.tgz",
-            "sizeBytes": 91906,
-            "sha256": "97f8ddd9068d7868372061532bd0428a8cb95c37bdaeef592a86f7cb0342ea3e"
+            "type": "git",
+            "url": "https://github.com/chojiro/dsh-signet-memory",
+            "commit": "e14c4d510f8ed088e0d437b0415f05f3f7dde656",
+            "path": "packages/signet-memory"
           },
           "engines": {
             "dsh": "^0.3.0-rc.4 || ^1.0.0"
@@ -66,10 +66,10 @@
           "version": "0.3.0",
           "publishTimestamp": 1798106400,
           "source": {
-            "type": "archive",
-            "url": "https://github.com/chojiro/dsh-signet-memory/releases/download/v0.3.0-dsh.1/agent-interop-signet-memory-0.3.0.tgz",
-            "sizeBytes": 91725,
-            "sha256": "b9cffccd245fd794cc9e1500e699900dded3feaeb14c95d33690709a56b7fc9a"
+            "type": "git",
+            "url": "https://github.com/chojiro/dsh-signet-memory",
+            "commit": "05594e4e4dddf44d34d1c9a0d7411c70e9a08e82",
+            "path": "packages/signet-memory"
           },
           "engines": {
             "dsh": "^0.3.0-rc.4"

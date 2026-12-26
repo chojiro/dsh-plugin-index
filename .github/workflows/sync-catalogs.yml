@@ -44,6 +44,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Test catalog update rules
+        run: node --test scripts/sync-catalog.test.mjs
       - name: Install adapter dependencies
         if: matrix.key == 'signet-memory'
         working-directory: _sources/${{ matrix.checkout }}/${{ matrix.package }}

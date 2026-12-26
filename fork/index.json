@@ -24,6 +24,19 @@
       },
       "versions": [
         {
+          "version": "0.3.2",
+          "publishTimestamp": 1798309744,
+          "source": {
+            "type": "archive",
+            "url": "https://github.com/chojiro/interop/releases/download/v0.3.2-dsh.1/agent-interop-workspace-history-0.3.2.tgz",
+            "sizeBytes": 51131,
+            "sha256": "dc27cdbdbde100024687a4dc212f72f81d9945c1aaaf4253a42cd4817500c42b"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4 || ^1.0.0"
+          }
+        },
+        {
           "version": "0.3.1",
           "publishTimestamp": 1798272828,
           "source": {

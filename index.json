@@ -24,6 +24,19 @@
       },
       "versions": [
         {
+          "version": "0.4.1",
+          "publishTimestamp": 1798369416,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/chojiro/dsh-signet-memory",
+            "commit": "916716d30fd4eb3cb679107aaee31f7132545b53",
+            "path": "packages/signet-memory"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4 || ^1.0.0"
+          }
+        },
+        {
           "version": "0.4.0",
           "publishTimestamp": 1798309743,
           "source": {

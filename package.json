@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test scripts/sync-catalog.test.mjs",
-    "smoke:settings": "node scripts/smoke-plugin-settings.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "smoke:settings": "node scripts/smoke-plugin-settings.mjs",
+    "smoke:updates": "node scripts/smoke-plugin-updates.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.61.1"

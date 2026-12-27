@@ -23,6 +23,8 @@ The catalog workflow in `.github/workflows/sync-catalogs.yml` checks both `@agen
 
 `.github/workflows/plugin-settings-smoke.yml` runs both current plugin checkouts in a real DSH A11y 1.0.2 Windows install with a disposable DSH home. It opens their plugin settings pages in Chrome and fails unless the Signet memory options and workspace-history setup page render. It runs daily and can be started with **Actions → Plugin settings smoke → Run workflow**. Screenshots are uploaded as the workflow artifact.
 
+`.github/workflows/plugin-update-smoke.yml` verifies the delivery path after a catalog change. For **every plugin in both catalogs**, it installs the previous Git-pinned version in a new disposable DSH home, opens the real Discover page, requires the Update action for the latest Git-pinned version, applies it, and checks the installed manifest and saved Git dependency afterward. Adding a plugin to either catalog therefore requires it to have two published Git-pinned versions or the smoke fails. The script uses an isolated temporary `DSH_HOME` and refuses any path inside the user's real `~/.dsh`; it never updates an installed profile. Only Git-installed copies can exercise this path. Existing archive or tarball installs must be uninstalled and installed again from Discover and are never migrated by the test or workflow. Run it locally with `node scripts/smoke-plugin-updates.mjs` and the `DSH_SMOKE_EXE`, `DSH_SMOKE_BIN`, and `DSH_SMOKE_CHROME_PATH` environment variables; the CI workflow provisions those and uploads screenshots.
+
 To refresh locally from a sibling checkout:
 
 ```powershell

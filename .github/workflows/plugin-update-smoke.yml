@@ -1,0 +1,74 @@
+name: Plugin update smoke
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 5 * * *'
+  push:
+    branches: [main]
+    paths:
+      - index.json
+      - fork/index.json
+      - package.json
+      - package-lock.json
+      - scripts/smoke-plugin-updates.mjs
+      - scripts/smoke-plugin-updates.test.mjs
+      - .github/workflows/plugin-update-smoke.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-update-smoke
+  cancel-in-progress: false
+
+jobs:
+  updates:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11.28.5'
+      - name: Install browser driver
+        run: npm ci --no-audit --no-fund
+      - name: Install DSH A11y 1.0.2
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Join-Path $env:RUNNER_TEMP 'dsh-a11y-1.0.2-win-x64-unsigned.exe'
+          Invoke-WebRequest -Uri 'https://github.com/chojiro/deepseek-harness/releases/download/dsh-v1.0.2/dsh-a11y-1.0.2-win-x64-unsigned.exe' -OutFile $installer
+          Unblock-File $installer
+          Start-Process -FilePath $installer -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\DSH A11y\DSH A11y.exe'
+          if (-not (Test-Path -LiteralPath $exe)) { throw "DSH A11y was not installed at $exe" }
+          "DSH_SMOKE_EXE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $bin = Join-Path (Split-Path $exe) 'resources\app.asar\dsh\node_modules\@deepseek-ai\dsh\lib\bin.js'
+          "DSH_SMOKE_BIN=$bin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Run Discover update smoke
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $artifacts = Join-Path $env:GITHUB_WORKSPACE 'update-smoke-artifacts'
+          New-Item -ItemType Directory -Force $artifacts | Out-Null
+          $env:DSH_SMOKE_ARTIFACTS = $artifacts
+          $chrome = @(
+            (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
+            (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
+            (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')
+          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $chrome) { throw 'Chrome was not found on the runner' }
+          $env:DSH_SMOKE_CHROME_PATH = $chrome
+          & node scripts/smoke-plugin-updates.mjs
+          if ($LASTEXITCODE -ne 0) { throw "Plugin update smoke failed with exit code $LASTEXITCODE" }
+      - name: Upload update smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-update-smoke
+          path: update-smoke-artifacts
+          if-no-files-found: ignore

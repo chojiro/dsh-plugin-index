@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { spawn } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { assertIsolatedDshHome, buildUpdateCases, gitInstallSpec } from './smoke-plugin-updates.mjs'
+import { assertIsolatedDshHome, buildUpdateCases, gitInstallSpec, removeSmokeRoot } from './smoke-plugin-updates.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -61,4 +62,28 @@ test('the update smoke refuses the real DSH home and allows its isolated temp ho
   assert.throws(() => assertIsolatedDshHome(real), /real DSH home/)
   assert.throws(() => assertIsolatedDshHome(join(real, 'nested-home')), /real DSH home/)
   assert.equal(assertIsolatedDshHome(join(process.cwd(), '.tmp-test-home', 'dsh-home')), resolve(process.cwd(), '.tmp-test-home', 'dsh-home'))
+})
+
+test('cleanup waits for a Windows process to release the disposable root as its cwd', { skip: process.platform !== 'win32' }, async () => {
+  const smokeRoot = mkdtempSync(join(tmpdir(), 'dsh-plugin-update-smoke-cleanup-'))
+  const holder = spawn(process.execPath, ['-e', 'process.stdout.write(process.cwd());setTimeout(() => {}, 1000)'], {
+    cwd: smokeRoot,
+    stdio: ['ignore', 'pipe', 'ignore'],
+  })
+  await new Promise((resolveSpawn, rejectSpawn) => {
+    holder.once('spawn', resolveSpawn)
+    holder.once('error', rejectSpawn)
+  })
+  const ready = await new Promise((resolveReady, rejectReady) => {
+    holder.stdout.once('data', chunk => resolveReady(chunk.toString()))
+    holder.once('error', rejectReady)
+  })
+  assert.equal(resolve(ready).toLowerCase(), resolve(smokeRoot).toLowerCase())
+  try {
+    removeSmokeRoot(smokeRoot)
+    assert.equal(existsSync(smokeRoot), false)
+  } finally {
+    holder.kill()
+    if (holder.exitCode === null) await new Promise(resolveExit => holder.once('exit', resolveExit))
+  }
 })

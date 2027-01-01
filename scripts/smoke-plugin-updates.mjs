@@ -171,6 +171,11 @@ function stopProcessTree(child) {
   }
 }
 
+/** Remove the disposable root after Windows releases process and browser handles. */
+export function removeSmokeRoot(root) {
+  rmSync(root, { recursive: true, force: true, maxRetries: 50, retryDelay: 200 })
+}
+
 async function dismissDialogs(page) {
   for (let attempt = 0; attempt < 8; attempt += 1) {
     if (await page.locator('[role=dialog]').count() === 0) return
@@ -329,7 +334,7 @@ async function main() {
   } finally {
     if (browser !== undefined) await browser.close()
     stopProcessTree(host)
-    if (process.env.DSH_UPDATE_SMOKE_KEEP !== '1') rmSync(root, { recursive: true, force: true })
+    if (process.env.DSH_UPDATE_SMOKE_KEEP !== '1') removeSmokeRoot(root)
     else console.log(`Kept disposable update smoke root: ${root}`)
   }
 }
